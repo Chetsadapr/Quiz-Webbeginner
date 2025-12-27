@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>quizGAME website💻</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+      color: #fff;
+    }
+    .game-box {
+      background: #2b2b3c;
+      padding: 25px;
+      border-radius: 12px;
+      width: 380px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+    h1 { text-align: center; }
+    .question { font-size: 18px; margin-bottom: 15px; }
+    button {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0;
+      border: none;
+      border-radius: 8px;
+      background: #4caf50;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover { background: #43a047; }
+    .result { text-align: center; margin-top: 10px; font-size: 18px; }
+    .score { text-align: center; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+<div class="game-box">
+  <h1>🧠 Developer Quiz</h1>
+  <div class="question" id="question"></div>
+  <div id="choices"></div>
+  <div class="result" id="result"></div>
+  <div class="score" id="score"></div>
+  <button class="restart" onclick="restartGame()">🔁 เล่นใหม่</button>
+</div>
+
+<script>
+  const quiz = [
+    { q: "หากต้องการจัดข้อความให้อยู่กึ่งกลาง ควรใช้คำสั่งใด?", c: ["align:center","text-align:center","center-text","font-align:center"], a: 1 },
+    { q: "ข้อใดเป็นหน่วยวัดขนาดตัวอักษรใน CSS?", c: ["kg","px","sec","dpi"], a: 1 },
+    { q: "แท็ก title แสดงผลที่ตำแหน่งใด?", c: ["บนหน้าเว็บ","ในเนื้อหาเว็บ","แถบชื่อเบราว์เซอร์","ส่วนท้ายเว็บ"], a: 2 },
+    { q: "โครงสร้างหลักของไฟล์ HTML ต้องมีแท็กใดบ้าง?", c: ["head และ body","html, head, body","title และ meta","div และ span"], a: 1 },
+    { q: "HTML ใช้ทำอะไร?", c: ["เขียนเกม","สร้างโครงสร้างเว็บ","คำนวณตัวเลข","ตัดต่อวิดีโอ"], a: 1 },
+    { q: "CSS มีหน้าที่อะไร?", c: ["จัดการฐานข้อมูล","ตกแต่งเว็บไซต์","เขียนเซิร์ฟเวอร์","แปลภาษา"], a: 1 },
+    { q: "JavaScript ใช้ทำอะไรในเว็บ?", c: ["ทำให้เว็บโต้ตอบได้","ออกแบบโลโก้","เก็บไฟล์","สร้างเอกสาร"], a: 0 },
+    { q: "CSS ย่อมาจากอะไร?", c: ["Cascading Style Sheets","Computer Style Sheets","Creative Style System","Colorful Style Sheets"], a: 0 },
+    { q: "ภาษาใดใช้สร้างเว็บ?", c: ["Python","HTML","C++","Java"], a: 1 },
+    { q: "เว็บเบราว์เซอร์ใช้ทำอะไร?", c: ["เขียนโปรแกรม","เปิดดูเว็บไซต์","ออกแบบกราฟิก","เก็บข้อมูล"], a: 1 },
+    { q: "แท็ก a ใช้สำหรับอะไร?", c: ["แทรกรูปภาพ", "สร้างตาราง", "สร้างลิงก์", "จัดย่อหน้า"], a: 2 },
+    { q: "ข้อใดคือคำสั่ง CSS ที่ถูกต้องในการเปลี่ยนสีพื้นหลัง?", c: ["color: blue;", "background-color: blue;", "font-color: blue;", "bgcolor: blue;"], a: 1 },
+    { q: "แท็ก h1 ใช้ทำอะไร?", c: ["แสดงข้อความ", "แสดงวิดีโอ", "แสดงรูปภาพ", "สร้างลิงก์"], a: 2 },
+    { q: "ข้อใดคือคำสั่ง JavaScript ที่ถูกต้องในการแสดงข้อความ?", c: ["print('Hello');", "echo 'Hello';", "console.log('Hello');", "display('Hello');"], a: 2 },
+
+  ];
+
+  let index = 0;
+  let score = 0;
+
+  function shuffle(array) {
+    return array.sort(() => Math.random() - 0.5);
+  }
+
+  shuffle(quiz);
+
+  function loadQuestion() {
+    document.getElementById('result').innerHTML = '';
+    const q = quiz[index];
+    document.getElementById('question').innerHTML = q.q;
+
+    const choicesDiv = document.getElementById('choices');
+    choicesDiv.innerHTML = '';
+
+    q.c.forEach((choice, i) => {
+      const btn = document.createElement('button');
+      btn.textContent = choice;
+      btn.onclick = () => checkAnswer(i);
+      choicesDiv.appendChild(btn);
+    });
+
+    document.getElementById('score').innerHTML = `คะแนน: ${score}/${quiz.length}`;
+  }
+
+  function checkAnswer(i) {
+    if (i === quiz[index].a) {
+      score++;
+      document.getElementById('result').innerHTML = '✅ ถูกต้อง!';
+    } else {
+      document.getElementById('result').innerHTML = '❌ ผิด';
+    }
+
+    index++;
+    if (index < quiz.length) {
+      setTimeout(loadQuestion, 700);
+    } else {
+      document.getElementById('question').innerHTML = '🎉 จบเกม!';
+      document.getElementById('choices').innerHTML = '';
+      document.getElementById('score').innerHTML = `คะแนนรวม: ${score}/${quiz.length}`;
+    }
+  }
+
+  function restartGame() {
+    index = 0;
+    score = 0;
+    shuffle(quiz);
+    loadQuestion();
+  }
+
+  loadQuestion();
+</script>
+
+</body>
+</html>
